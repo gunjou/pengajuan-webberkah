@@ -3,16 +3,23 @@ import { useEffect } from "react";
 import IconButton from "../components/IconButton";
 import RequestFilters from "../components/RequestFilters";
 import RequestListCard from "../components/RequestListCard";
+import Tabs from "../components/Tabs";
 import { useListFilters } from "../hooks/useListFilters";
 import { usePurchaseRequestHistory } from "../hooks/usePurchaseRequests";
 
 const PER_PAGE = 10;
 
+const SORTS = [
+  { value: "paid_at", label: "Baru dibayar" },
+  { value: "tanggal", label: "Tanggal pengajuan" },
+];
+
 export default function Riwayat() {
   const list = useListFilters();
   const { page, update } = list;
+  const sort = list.params.get("sort") === "tanggal" ? "tanggal" : "paid_at";
   const query = usePurchaseRequestHistory(
-    { status: "PAID", page, per_page: PER_PAGE, ...list.filters },
+    { status: "PAID", page, per_page: PER_PAGE, sort: sort === "paid_at" ? sort : "", ...list.filters },
     { enabled: !list.dateError },
   );
   const rows = query.data?.data ?? [];
@@ -34,6 +41,12 @@ export default function Riwayat() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <h1 className="pt-1 text-2xl font-semibold tracking-tight md:pt-3 md:text-3xl">Riwayat dibayar</h1>
       <RequestFilters list={list} />
+      <Tabs
+        label="Urutkan"
+        items={SORTS}
+        value={sort}
+        onChange={(value) => update({ sort: value === "paid_at" ? "" : value })}
+      />
       {!list.dateError && (
         <>
           {info && <p className="px-1 text-sm text-neutral-600">{info.total} pengajuan dibayar</p>}

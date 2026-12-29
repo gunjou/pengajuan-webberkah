@@ -6,6 +6,9 @@ export const STATUS = {
   REJECTED: { label: "Ditolak", className: "bg-primary-100 text-primary-800" },
 };
 
+/** Pegawai hanya boleh mengubah pengajuan yang belum disetujui; API menerapkan aturan yang sama. */
+export const EDITABLE = ["REQUESTED", "REVIEWED"];
+
 export const PRIORITY = {
   NORMAL: { label: "Normal", className: "bg-neutral-100 text-neutral-600" },
   URGENT: { label: "Urgent", className: "bg-orange-100 text-orange-800" },

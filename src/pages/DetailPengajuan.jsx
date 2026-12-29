@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, FileText, Image as ImageIcon, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FileText, Image as ImageIcon, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { getPurchaseRequestPdf } from "../api/purchaseRequests";
@@ -11,7 +11,7 @@ import { PriorityBadge } from "../components/StatusBadge";
 import StatusTracker from "../components/StatusTracker";
 import { useDeletePurchaseRequest, usePurchaseRequest } from "../hooks/usePurchaseRequests";
 import { formatJumlah, formatRupiah, formatTanggal, formatTanggalWaktu } from "../utils/format";
-import { STATUS } from "../utils/status";
+import { EDITABLE, STATUS } from "../utils/status";
 
 const FLOW = ["REQUESTED", "REVIEWED", "APPROVED", "PAID"];
 const DELETABLE = ["REQUESTED", "REJECTED"];
@@ -172,6 +172,9 @@ export default function DetailPengajuan() {
       <header className="flex items-center gap-3">
         <IconButton icon={ArrowLeft} label="Kembali" onClick={goBack} />
         <p className="min-w-0 flex-1 truncate text-sm text-neutral-600">{request?.request_number ?? "Detail pengajuan"}</p>
+        {request && EDITABLE.includes(request.status) && (
+          <IconButton icon={Pencil} label="Edit pengajuan" onClick={() => navigate(`/pengajuan/${id}/edit`)} />
+        )}
         {request && DELETABLE.includes(request.status) && (
           <IconButton
             icon={Trash2}

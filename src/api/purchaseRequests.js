@@ -7,6 +7,9 @@ export const createPurchaseRequest = (body) =>
 
 export const getPurchaseRequest = (id) => request(`/purchase-requests/${id}`);
 
+export const updatePurchaseRequest = (id, body) =>
+  request(`/purchase-requests/${id}`, { method: "PUT", body });
+
 export const deletePurchaseRequest = (id) =>
   request(`/purchase-requests/${id}`, { method: "DELETE" });
 

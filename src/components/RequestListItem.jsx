@@ -21,6 +21,7 @@ export default function RequestListItem({ request, showNumber = false }) {
         <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-neutral-500">
           {showNumber && <span>{request.request_number}</span>}
           <span>{tanggalRingkas(request.tanggal_request)}</span>
+          {request.paid_at && <span>Dibayar: {tanggalRingkas(request.paid_at.slice(0, 10))}</span>}
           {urgent && (
             <span className="font-semibold text-primary-700">
               {PRIORITY[request.priority]?.label ?? request.priority}

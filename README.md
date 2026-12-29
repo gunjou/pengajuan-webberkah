@@ -8,9 +8,9 @@ Aplikasi web untuk pegawai Berkah Angsana membuat dan memantau pengajuan pembeli
 - Beranda: ringkasan status dan pengajuan terbaru
 - Buat pengajuan, termasuk item, data pembayaran, dan unggah lampiran
 - Daftar pengajuan dengan pencarian serta filter status, departemen, dan tanggal
-- Detail pengajuan: linimasa status, unduh PDF, dan hapus
+- Detail pengajuan: linimasa status, unduh PDF, edit (selama belum disetujui), dan hapus
 - Pratinjau lampiran gambar dan PDF
-- Riwayat pengajuan yang sudah dibayar
+- Riwayat pengajuan yang sudah dibayar, diurutkan dari yang baru dibayar atau tanggal pengajuan
 - Pilihan warna tema
 
 ## Teknologi

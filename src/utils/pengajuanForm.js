@@ -3,6 +3,28 @@ let nextItemKey = 1;
 // `key` hanya untuk React dan tidak ikut dikirim ke API.
 export const emptyItem = () => ({ key: nextItemKey++, keterangan: "", unit: "", harga_satuan: "", jumlah: "" });
 
+/** Mengisi form dari detail pengajuan. Angka dinormalkan agar "15000.00" tidak terbaca 1500000. */
+export const toForm = (request) => ({
+  tanggal_request: request.tanggal_request?.slice(0, 10) ?? "",
+  id_departemen: request.departemen.id_departemen,
+  nama_pekerjaan: request.nama_pekerjaan ?? "",
+  priority: request.priority,
+  note: request.note ?? "",
+  payment_description: request.payment?.description ?? "",
+  payment_bank: request.payment?.bank ?? "",
+  payment_account_number: request.payment?.account_number ?? "",
+  payment_account_name: request.payment?.account_name ?? "",
+  attachment_name: request.attachment?.name ?? "",
+  attachment_path: request.attachment?.path ?? "",
+  items: request.items.map((item) => ({
+    ...emptyItem(),
+    keterangan: item.keterangan ?? "",
+    unit: item.unit ?? "",
+    harga_satuan: String(Number(item.harga_satuan)),
+    jumlah: String(Number(item.jumlah)),
+  })),
+});
+
 /** Harga: hanya angka bulat, disimpan tanpa pemisah ribuan. */
 export const sanitizeHarga = (value) => {
   const digits = String(value).replace(/\D/g, "").slice(0, 15).replace(/^0+(?=\d)/, "");
@@ -56,7 +78,7 @@ export function validateForm(form) {
   return errors;
 }
 
-/** Membentuk body POST; field opsional yang kosong tidak dikirim. */
+/** Membentuk body POST/PUT; field opsional yang kosong dikirim null agar isi lama terhapus saat diedit. */
 export function buildPayload(form) {
   const payload = {
     tanggal_request: form.tanggal_request,
@@ -79,8 +101,7 @@ export function buildPayload(form) {
     "attachment_name",
     "attachment_path",
   ].forEach((field) => {
-    const value = form[field]?.trim();
-    if (value) payload[field] = value;
+    payload[field] = form[field]?.trim() || null;
   });
   return payload;
 }

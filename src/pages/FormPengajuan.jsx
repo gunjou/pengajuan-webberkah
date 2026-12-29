@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useBlocker, useNavigate } from "react-router";
+import { useBlocker, useLocation, useNavigate } from "react-router";
 import { uploadPurchaseRequestAttachments } from "../api/purchaseRequests";
 import Button from "../components/Button";
 import CameraDialog from "../components/CameraDialog";
@@ -17,7 +17,7 @@ import Card from "../components/Card";
 import IconButton from "../components/IconButton";
 import Tabs from "../components/Tabs";
 import { useDepartemen } from "../hooks/useDepartemen";
-import { useCreatePurchaseRequest } from "../hooks/usePurchaseRequests";
+import { useSavePurchaseRequest } from "../hooks/usePurchaseRequests";
 import { formatRupiah, toDateKey } from "../utils/format";
 import {
   buildPayload,
@@ -27,6 +27,7 @@ import {
   itemTotal,
   sanitizeHarga,
   sanitizeJumlah,
+  toForm,
   validateForm,
 } from "../utils/pengajuanForm";
 
@@ -72,10 +73,12 @@ function Section({ title, children }) {
   );
 }
 
-export default function FormPengajuan() {
+/** Tanpa `request` membuat pengajuan baru; dengan `request` mengedit pengajuan tersebut. */
+export default function FormPengajuan({ request }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [form, setForm] = useState(() => ({
+  const [form, setForm] = useState(() => request ? toForm(request) : ({
     tanggal_request: toDateKey(new Date()),
     id_departemen: "",
     nama_pekerjaan: "",
@@ -128,7 +131,7 @@ export default function FormPengajuan() {
   }, [blocker]);
 
   const departemen = useDepartemen();
-  const mutation = useCreatePurchaseRequest({
+  const mutation = useSavePurchaseRequest(request?.id_request, {
     onSettled: () => {
       submitLock.current = false;
     },
@@ -137,7 +140,9 @@ export default function FormPengajuan() {
       setDirty(false);
       navigate("/", {
         replace: true,
-        state: { notice: `Pengajuan ${data?.request_number ?? ""} terkirim.` },
+        state: { notice: request
+            ? `Pengajuan ${request.request_number} diperbarui.`
+            : `Pengajuan ${data?.request_number ?? ""} terkirim.` },
       });
     },
   });
@@ -234,7 +239,12 @@ export default function FormPengajuan() {
     setAttachments(attachments.filter((attachment) => attachment.id !== id));
   };
 
-  const handleBack = () => navigate("/");
+  // Dibuka langsung lewat tautan: tidak ada halaman sebelumnya untuk dituju.
+  const handleBack = () => {
+    if (!request) navigate("/");
+    else if (location.key === "default") navigate(`/pengajuan/${request.id_request}`);
+    else navigate(-1);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -279,7 +289,7 @@ export default function FormPengajuan() {
       <header className="flex items-center gap-3">
         <IconButton icon={ArrowLeft} label="Kembali" onClick={handleBack} />
         <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">
-          Buat Pengajuan
+          {request ? "Edit Pengajuan" : "Buat Pengajuan"}
         </h1>
       </header>
 
@@ -514,6 +524,33 @@ export default function FormPengajuan() {
               PDF atau gambar. Beberapa lampiran akan disatukan sesuai urutan di
               bawah saat pengajuan dikirim.
             </p>
+            {form.attachment_path && !attachments.length && (
+              <div>
+                <div className="flex items-center gap-3 rounded-2xl bg-white/60 p-2 pl-3 ring-1 ring-ink/5">
+                  <span className="flex size-10 shrink-0 items-center justify-center">
+                    <FileText className="size-5 text-primary-700" strokeWidth={1.5} />
+                  </span>
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium">
+                    {form.attachment_name || "Lampiran"}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="Hapus lampiran saat ini"
+                    disabled={busy}
+                    onClick={() => {
+                      setField("attachment_name", "");
+                      setField("attachment_path", "");
+                    }}
+                    className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 hover:bg-white hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <X className="size-4" strokeWidth={1.5} />
+                  </button>
+                </div>
+                <p className="mt-1.5 text-xs text-neutral-600">
+                  Memilih file baru akan mengganti lampiran ini.
+                </p>
+              </div>
+            )}
             {attachments.length > 0 && (
               <ul className="flex flex-col gap-2">
                 {attachments.map((attachment) => (
@@ -637,7 +674,9 @@ export default function FormPengajuan() {
               ? "Mengirim…"
               : uploading
                 ? "Mengunggah lampiran…"
-                : "Kirim Pengajuan"}
+                : request
+                  ? "Simpan"
+                  : "Kirim Pengajuan"}
           </Button>
         </Card>
       </div>

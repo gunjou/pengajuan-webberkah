@@ -6,15 +6,17 @@ import {
   getPurchaseRequest,
   getPurchaseRequestHistory,
   getPurchaseRequests,
+  updatePurchaseRequest,
 } from "../api/purchaseRequests";
 
 export const useMySummary = () =>
   useQuery({ queryKey: ["purchase-requests", "my-summary"], queryFn: getMySummary });
 
-export const useCreatePurchaseRequest = (options) => {
+/** Tanpa `id` membuat pengajuan baru; dengan `id` mengubah pengajuan tersebut. */
+export const useSavePurchaseRequest = (id, options) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createPurchaseRequest,
+    mutationFn: (body) => (id ? updatePurchaseRequest(id, body) : createPurchaseRequest(body)),
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: ["purchase-requests"] });
